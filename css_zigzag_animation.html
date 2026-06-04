@@ -1,0 +1,262 @@
+
+<style>
+  :root {
+    --dot-size: 16px;
+    --track-w: 560px;
+    --track-h: 160px;
+    --speed: 2s;
+  }
+  .zz-scene {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding: 2rem 0;
+  }
+  .zz-label {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    margin-bottom: 8px;
+    letter-spacing: .04em;
+  }
+  .zz-track {
+    position: relative;
+    width: var(--track-w);
+    height: var(--track-h);
+    max-width: 100%;
+    margin: 0 auto;
+  }
+  .zz-svg { width: 100%; height: 100%; overflow: visible; }
+
+  /* ── Dot bouncing along the zig-zag path ── */
+  @keyframes travel {
+    0%   { offset-distance: 0% }
+    100% { offset-distance: 100% }
+  }
+  .dot {
+    position: absolute;
+    width: var(--dot-size);
+    height: var(--dot-size);
+    border-radius: 50%;
+    top: 0; left: 0;
+    offset-path: path("M 0 10 L 70 110 L 140 10 L 210 110 L 280 10 L 350 110 L 420 10 L 490 110 L 560 10");
+    animation: travel var(--speed) linear infinite;
+    transform: translate(-50%,-50%);
+  }
+  .dot-a { background: #534AB7; }
+  .dot-b { background: #1D9E75; animation-delay: calc(var(--speed) / -3); }
+  .dot-c { background: #D85A30; animation-delay: calc(var(--speed) / -1.5); }
+
+  /* ── Stripe wipe animation ── */
+  @keyframes wipe {
+    0%   { stroke-dashoffset: 900 }
+    80%  { stroke-dashoffset: 0 }
+    100% { stroke-dashoffset: 0 }
+  }
+  .wipe-path {
+    stroke-dasharray: 900;
+    stroke-dashoffset: 900;
+    animation: wipe 3s ease-in-out infinite;
+  }
+
+  /* ── Staggered reveal ── */
+  @keyframes seg-appear {
+    0%, 100% { stroke-dashoffset: 80; opacity: 0; }
+    30%, 70%  { stroke-dashoffset: 0; opacity: 1; }
+  }
+  .seg {
+    stroke-dasharray: 80;
+    stroke-dashoffset: 80;
+    opacity: 0;
+    animation: seg-appear 1.8s ease-in-out infinite;
+  }
+  .seg:nth-child(1)  { animation-delay: 0.00s }
+  .seg:nth-child(2)  { animation-delay: 0.18s }
+  .seg:nth-child(3)  { animation-delay: 0.36s }
+  .seg:nth-child(4)  { animation-delay: 0.54s }
+  .seg:nth-child(5)  { animation-delay: 0.72s }
+  .seg:nth-child(6)  { animation-delay: 0.90s }
+  .seg:nth-child(7)  { animation-delay: 1.08s }
+  .seg:nth-child(8)  { animation-delay: 1.26s }
+
+  /* ── Color-morph zig-zag ── */
+  @keyframes hue-shift { to { filter: hue-rotate(360deg); } }
+  .morph-path { animation: hue-rotate 5s linear infinite; }
+  @keyframes hue-rotate { to { filter: hue-rotate(360deg); } }
+
+  /* ── Trailing dots ── */
+  @keyframes trail-move {
+    0%   { offset-distance: 0% }
+    100% { offset-distance: 100% }
+  }
+  .trail-dot {
+    position: absolute;
+    border-radius: 50%;
+    top: 0; left: 0;
+    offset-path: path("M 0 10 L 70 110 L 140 10 L 210 110 L 280 10 L 350 110 L 420 10 L 490 110 L 560 10");
+    animation: trail-move 2s linear infinite;
+    transform: translate(-50%,-50%);
+  }
+  .trail-dot:nth-child(1) { width: 16px; height: 16px; background: #534AB7; animation-delay: 0s; }
+  .trail-dot:nth-child(2) { width: 12px; height: 12px; background: #7F77DD; animation-delay: -.12s; opacity: .75; }
+  .trail-dot:nth-child(3) { width:  9px; height:  9px; background: #AFA9EC; animation-delay: -.24s; opacity: .50; }
+  .trail-dot:nth-child(4) { width:  6px; height:  6px; background: #CECBF6; animation-delay: -.36s; opacity: .30; }
+  .trail-dot:nth-child(5) { width:  3px; height:  3px; background: #EEEDFE; animation-delay: -.48s; opacity: .15; }
+
+  /* ── Pulse peaks ── */
+  @keyframes pulse-peak {
+    0%, 100% { r: 4; opacity: 0; }
+    50%       { r: 8; opacity: 1; }
+  }
+  .peak-dot { animation: pulse-peak 1.4s ease-in-out infinite; }
+  .peak-dot:nth-child(2) { animation-delay: .17s }
+  .peak-dot:nth-child(3) { animation-delay: .34s }
+  .peak-dot:nth-child(4) { animation-delay: .51s }
+  .peak-dot:nth-child(5) { animation-delay: .68s }
+
+  .controls {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;
+  }
+  .ctrl-btn {
+    font-size: 13px; padding: 4px 14px; border-radius: var(--border-radius-md);
+    background: transparent; border: 0.5px solid var(--color-border-secondary);
+    color: var(--color-text-primary); cursor: pointer;
+    transition: background .15s;
+  }
+  .ctrl-btn:hover { background: var(--color-background-secondary); }
+  .ctrl-btn.active { border-color: #534AB7; color: #534AB7; }
+
+  .speed-row {
+    display: flex; align-items: center; gap: 12px; margin-top: 16px;
+  }
+  .speed-row label { font-size: 13px; color: var(--color-text-secondary); }
+  #speed-out { font-size: 13px; font-weight: 500; min-width: 36px; }
+</style>
+
+<h2 class="sr-only">CSS zig-zag animation showcase — five animation styles: bouncing dots, stroke draw-on, staggered reveal, trailing dots, and pulsing peaks</h2>
+
+<div class="zz-scene" id="scene">
+
+  <!-- 1. Bouncing dots -->
+  <div>
+    <div class="zz-label">1 — bouncing dots (offset-path)</div>
+    <div class="zz-track" style="height:130px">
+      <svg class="zz-svg" viewBox="0 0 560 120" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points="0,10 70,110 140,10 210,110 280,10 350,110 420,10 490,110 560,10"
+          fill="none" stroke="var(--color-border-tertiary)" stroke-width="1.5"/>
+      </svg>
+      <div class="dot dot-a"></div>
+      <div class="dot dot-b"></div>
+      <div class="dot dot-c"></div>
+    </div>
+  </div>
+
+  <!-- 2. Stroke draw-on -->
+  <div>
+    <div class="zz-label">2 — stroke draw-on</div>
+    <div class="zz-track">
+      <svg class="zz-svg" viewBox="0 0 560 120" preserveAspectRatio="none" aria-hidden="true">
+        <polyline class="wipe-path"
+          points="0,10 70,110 140,10 210,110 280,10 350,110 420,10 490,110 560,10"
+          fill="none" stroke="#1D9E75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="0,10 70,110 140,10 210,110 280,10 350,110 420,10 490,110 560,10"
+          fill="none" stroke="var(--color-border-tertiary)" stroke-width="1" stroke-dasharray="4 4"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 3. Staggered segment reveal -->
+  <div>
+    <div class="zz-label">3 — staggered segment reveal</div>
+    <div class="zz-track">
+      <svg class="zz-svg" viewBox="0 0 560 120" preserveAspectRatio="none" aria-hidden="true">
+        <line class="seg" x1="0"   y1="10"  x2="70"  y2="110" stroke="#D85A30" stroke-width="3" stroke-linecap="round"/>
+        <line class="seg" x1="70"  y1="110" x2="140" y2="10"  stroke="#D85A30" stroke-width="3" stroke-linecap="round"/>
+        <line class="seg" x1="140" y1="10"  x2="210" y2="110" stroke="#D85A30" stroke-width="3" stroke-linecap="round"/>
+        <line class="seg" x1="210" y1="110" x2="280" y2="10"  stroke="#D85A30" stroke-width="3" stroke-linecap="round"/>
+        <line class="seg" x1="280" y1="10"  x2="350" y2="110" stroke="#D85A30" stroke-width="3" stroke-linecap="round"/>
+        <line class="seg" x1="350" y1="110" x2="420" y2="10"  stroke="#D85A30" stroke-width="3" stroke-linecap="round"/>
+        <line class="seg" x1="420" y1="10"  x2="490" y2="110" stroke="#D85A30" stroke-width="3" stroke-linecap="round"/>
+        <line class="seg" x1="490" y1="110" x2="560" y2="10"  stroke="#D85A30" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 4. Trailing comet -->
+  <div>
+    <div class="zz-label">4 — trailing comet</div>
+    <div class="zz-track" style="height:130px">
+      <svg class="zz-svg" viewBox="0 0 560 120" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points="0,10 70,110 140,10 210,110 280,10 350,110 420,10 490,110 560,10"
+          fill="none" stroke="var(--color-border-tertiary)" stroke-width="1.5"/>
+      </svg>
+      <div class="trail-dot"></div>
+      <div class="trail-dot"></div>
+      <div class="trail-dot"></div>
+      <div class="trail-dot"></div>
+      <div class="trail-dot"></div>
+    </div>
+  </div>
+
+  <!-- 5. Pulsing peaks -->
+  <div>
+    <div class="zz-label">5 — pulsing peaks</div>
+    <div class="zz-track">
+      <svg class="zz-svg" viewBox="0 0 560 120" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points="0,10 70,110 140,10 210,110 280,10 350,110 420,10 490,110 560,10"
+          fill="none" stroke="#7F77DD" stroke-width="2.5"/>
+        <!-- peaks at x = 0,140,280,420,560 (top) and 70,210,350,490 (bottom) -->
+        <circle class="peak-dot" cx="0"   cy="10"  r="4" fill="#534AB7"/>
+        <circle class="peak-dot" cx="140" cy="10"  r="4" fill="#534AB7"/>
+        <circle class="peak-dot" cx="280" cy="10"  r="4" fill="#534AB7"/>
+        <circle class="peak-dot" cx="420" cy="10"  r="4" fill="#534AB7"/>
+        <circle class="peak-dot" cx="560" cy="10"  r="4" fill="#534AB7"/>
+        <circle class="peak-dot" cx="70"  cy="110" r="4" fill="#D85A30" style="animation-delay:.085s"/>
+        <circle class="peak-dot" cx="210" cy="110" r="4" fill="#D85A30" style="animation-delay:.255s"/>
+        <circle class="peak-dot" cx="350" cy="110" r="4" fill="#D85A30" style="animation-delay:.425s"/>
+        <circle class="peak-dot" cx="490" cy="110" r="4" fill="#D85A30" style="animation-delay:.595s"/>
+      </svg>
+    </div>
+  </div>
+
+</div>
+
+<!-- Speed control -->
+<div class="speed-row">
+  <label for="speed-slider">Speed</label>
+  <input type="range" id="speed-slider" min="0.5" max="4" step="0.1" value="2" style="width:160px">
+  <span id="speed-out">2.0s</span>
+</div>
+
+<!-- Pause/play -->
+<div class="controls" style="margin-top:12px;">
+  <button class="ctrl-btn active" id="btn-play" onclick="setPlay(true)">play</button>
+  <button class="ctrl-btn" id="btn-pause" onclick="setPlay(false)">pause</button>
+  <button class="ctrl-btn" onclick="sendPrompt('Show me the CSS code for the zig-zag animation') ">get the code ↗</button>
+</div>
+
+<script>
+  function setPlay(on) {
+    document.getElementById('scene').style.animationPlayState = on ? 'running' : 'paused';
+    document.querySelectorAll('.dot,.trail-dot,.wipe-path,.seg,.peak-dot').forEach(el => {
+      el.style.animationPlayState = on ? '' : 'paused';
+    });
+    document.getElementById('btn-play').classList.toggle('active', on);
+    document.getElementById('btn-pause').classList.toggle('active', !on);
+  }
+
+  const slider = document.getElementById('speed-slider');
+  const out = document.getElementById('speed-out');
+  slider.addEventListener('input', () => {
+    const v = parseFloat(slider.value).toFixed(1);
+    out.textContent = v + 's';
+    const dur = parseFloat(v);
+    document.querySelectorAll('.dot').forEach((el,i) => {
+      el.style.animationDuration = dur + 's';
+      el.style.animationDelay = i === 0 ? '0s' : i === 1 ? (-dur/3)+'s' : (-dur/1.5)+'s';
+    });
+    document.querySelectorAll('.wipe-path').forEach(el => el.style.animationDuration = (dur*1.5)+'s');
+    document.querySelectorAll('.seg').forEach((el,i) => el.style.animationDuration = (dur*0.9)+'s');
+    document.querySelectorAll('.trail-dot').forEach(el => el.style.animationDuration = dur+'s');
+    document.querySelectorAll('.peak-dot').forEach(el => el.style.animationDuration = (dur*0.7)+'s');
+  });
+</script>
